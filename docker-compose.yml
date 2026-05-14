@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: fitpipeline_postgres
+    environment:
+      POSTGRES_USER: fitpipeline
+      POSTGRES_PASSWORD: fitpipeline
+      POSTGRES_DB: fitpipeline
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fitpipeline"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: fitpipeline_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+              count: all
+
+  dagster-webserver:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dagster
+    container_name: fitpipeline_dagster
+    ports:
+      - "3000:3000"
+    environment:
+      DAGSTER_HOME: /opt/dagster/dagster_home
+      DATABASE_URL: postgresql://fitpipeline:fitpipeline@postgres:5432/fitpipeline
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./dagster:/opt/dagster/app
+      - ./dbt:/opt/dagster/dbt
+      - dagster_home:/opt/dagster/dagster_home
+
+volumes:
+  postgres_data:
+  ollama_data:
+  dagster_home:

@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: fitpipeline
+    database: fitpipeline
+    schema: public
+    tables:
+      - name: workout_logs
+      - name: exercises
+      - name: users
+
+models:
+  - name: bronze_workout_logs
+    description: "Raw workout log events — no transformations applied"
+    columns:
+      - name: workout_log_id
+        tests: [not_null, unique]
+      - name: user_id
+        tests: [not_null]
+      - name: exercise_id
+        tests: [not_null]
+      - name: logged_at
+        tests: [not_null]

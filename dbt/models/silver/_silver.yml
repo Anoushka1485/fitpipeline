@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: silver_workouts
+    description: "Cleaned workout logs joined with exercise and user metadata"
+    columns:
+      - name: workout_log_id
+        tests: [not_null, unique]
+      - name: user_id
+        tests: [not_null]
+      - name: exercise_name
+        tests: [not_null]
+      - name: total_volume_kg
+        tests: [not_null]

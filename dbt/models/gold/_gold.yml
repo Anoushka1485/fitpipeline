@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: gold_workout_metrics
+    description: "Weekly training volume and frequency KPIs per user"
+    columns:
+      - name: user_id
+        tests: [not_null]
+      - name: workout_week
+        tests: [not_null]
+      - name: total_volume_kg
+        tests: [not_null]
+
+  - name: gold_muscle_balance
+    description: "Muscle group training frequency over last 30 days — used to detect imbalances"
+    columns:
+      - name: user_id
+        tests: [not_null]
+      - name: muscle_group
+        tests: [not_null]

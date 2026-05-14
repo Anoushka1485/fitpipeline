@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    python-version: "3.10"
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: fitpipeline
+          POSTGRES_PASSWORD: fitpipeline
+          POSTGRES_DB: fitpipeline
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt ruff pytest
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run dbt compile check
+        working-directory: dbt
+        env:
+          DATABASE_URL: postgresql://fitpipeline:fitpipeline@localhost:5432/fitpipeline
+        run: |
+          dbt deps
+          dbt compile
+
+      - name: Run pytest
+        env:
+          DATABASE_URL: postgresql://fitpipeline:fitpipeline@localhost:5432/fitpipeline
+        run: pytest tests/ -v --tb=short
